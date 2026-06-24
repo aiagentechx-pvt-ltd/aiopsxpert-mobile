@@ -1,0 +1,18 @@
+export const ROUTES = {
+  WORK_ORDERS: '/work-orders',
+  WORK_ORDERS_NEW: '/work-orders/new',
+  REPORT_BREAKDOWN: '/report-breakdown',
+  MY_TICKETS: '/my-tickets',
+  REASSIGN: '/reassign',
+  CALIBRATION: '/calibration',
+  APPROVALS: '/approvals',
+  REPORTS: '/reports',
+  NOTIFICATIONS: '/notifications',
+  OEE: '/oee',
+  TEMPLATES: '/templates',
+  SETTINGS: '/settings',
+  PROCEDURES: '/procedures',
+  PREVENTIVE_MAINTENANCE: '/preventive-maintenance',
+  INVOICES: '/invoices',
+  VENDORS: '/vendors',
+} as const;
