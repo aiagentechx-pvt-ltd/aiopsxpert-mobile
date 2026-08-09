@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, RefreshControl, ActivityIndicator, TouchableOpacity
+  View, Text, StyleSheet, ScrollView, RefreshControl, ActivityIndicator, TouchableOpacity,
 } from 'react-native';
 import { DashboardClient } from '../../api/work-order';
 
@@ -13,8 +13,8 @@ interface KpiTile {
 }
 
 const FMT_MINUTES = (min: number | null | undefined): string => {
-  if (min == null || min === 0) return '—';
-  if (min < 60) return `${Math.round(min)}m`;
+  if (min == null || min === 0) {return '—';}
+  if (min < 60) {return `${Math.round(min)}m`;}
   const h = Math.floor(min / 60);
   const m = Math.round(min % 60);
   return m > 0 ? `${h}h ${m}m` : `${h}h`;
@@ -23,7 +23,7 @@ const FMT_MINUTES = (min: number | null | undefined): string => {
 const FMT_PCT = (val: number | null | undefined): string =>
   val != null ? `${Math.round(val)}%` : '—';
 
-export const SummaryReportsScreen = ({ navigation }: any) => {
+export const SummaryReportsScreen = ({ navigation: _navigation }: any) => {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -91,7 +91,7 @@ export const SummaryReportsScreen = ({ navigation }: any) => {
     },
   ] : [];
 
-  if (loading) return <View style={styles.center}><ActivityIndicator color="#6366f1" /></View>;
+  if (loading) {return <View style={styles.center}><ActivityIndicator color="#6366f1" /></View>;}
 
   return (
     <ScrollView

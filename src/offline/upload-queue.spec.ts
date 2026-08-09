@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import {
   _clearUploadQueue,
   discardUpload,
@@ -75,7 +75,7 @@ describe('upload-queue', () => {
     const id = await enqueueUpload('file:///photos/c.jpg', 'image/jpeg');
     const presign = vi.fn().mockResolvedValue({ uploadUrl: 'https://x', s3Key: 'k' });
     const put = vi.fn().mockRejectedValue(new Error('boom'));
-    for (let i = 0; i < 6; i++) await processPendingUploads(presign, put);
+    for (let i = 0; i < 6; i++) {await processPendingUploads(presign, put);}
     await retryFailed(id);
     const item = await getUpload(id);
     expect(item?.status).toBe('pending');

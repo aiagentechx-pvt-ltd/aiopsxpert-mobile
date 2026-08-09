@@ -11,13 +11,14 @@ export const ReviewScreen = ({ route, navigation }: any) => {
   // Review form
   const [rating, setRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
-  
+
   // Reopen form
   const [showReopenForm, setShowReopenForm] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
 
   useEffect(() => {
     loadWorkOrder();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadWorkOrder = async () => {
@@ -42,7 +43,7 @@ export const ReviewScreen = ({ route, navigation }: any) => {
       await WorkOrderClient.review(workOrderId, {
         byUserId: auth.userId,
         rating,
-        reviewComment
+        reviewComment,
       });
       Alert.alert('✅ Review Submitted', `Rated ${rating}/5 stars. Thank you!`);
       navigation.goBack();
@@ -63,7 +64,7 @@ export const ReviewScreen = ({ route, navigation }: any) => {
       const auth = await import('../../api/auth-context').then(m => m.getAuthContext());
       await WorkOrderClient.reopen(workOrderId, {
         byUserId: auth.userId,
-        reason: reopenReason
+        reason: reopenReason,
       });
       Alert.alert('🔄 Ticket Reopened', 'The work order has been sent back for rework.');
       navigation.goBack();
@@ -74,13 +75,13 @@ export const ReviewScreen = ({ route, navigation }: any) => {
     }
   };
 
-  if (loading) return <View style={styles.center}><ActivityIndicator color="#6366f1" /></View>;
-  if (!workOrder) return <View style={styles.center}><Text style={styles.errorText}>Work order not found</Text></View>;
+  if (loading) {return <View style={styles.center}><ActivityIndicator color="#6366f1" /></View>;}
+  if (!workOrder) {return <View style={styles.center}><Text style={styles.errorText}>Work order not found</Text></View>;}
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 60 }}>
       <Text style={styles.header}>Review Work</Text>
-      
+
       {/* Work Order Summary */}
       <View style={styles.summaryCard}>
         <Text style={styles.summaryLabel}>WORK ORDER</Text>
@@ -220,5 +221,5 @@ const styles = StyleSheet.create({
   warningCard: { backgroundColor: '#ef444410', borderWidth: 1, borderColor: '#ef444430', borderRadius: 12, padding: 16, marginBottom: 16 },
   warningText: { color: '#ef4444', fontSize: 13, lineHeight: 20 },
   backBtn: { marginTop: 30, alignItems: 'center' },
-  backText: { color: '#94a3b8', fontSize: 14 }
+  backText: { color: '#94a3b8', fontSize: 14 },
 });

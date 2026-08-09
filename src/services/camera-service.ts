@@ -1,6 +1,6 @@
-import { launchCamera, launchImageLibrary, ImagePickerResponse } from 'react-native-image-picker';
+import { launchCamera, ImagePickerResponse } from 'react-native-image-picker';
 import { Alert } from 'react-native';
-import { API_BASE_URL } from '../config';
+
 
 export class CameraService {
   /**
@@ -14,7 +14,7 @@ export class CameraService {
         saveToPhotos: true,
       });
 
-      if (result.didCancel) return null;
+      if (result.didCancel) {return null;}
       if (result.errorCode) {
         Alert.alert('Camera Error', result.errorMessage || 'Failed to open camera');
         return null;
@@ -31,7 +31,7 @@ export class CameraService {
   /**
    * Upload a photo to the backend
    */
-  static async uploadPhoto(fileUri: string, type: string, fileName: string, tenantId: string, token: string): Promise<string | null> {
+  static async uploadPhoto(fileUri: string, type: string, fileName: string, _tenantId: string, _token: string): Promise<string | null> {
     try {
       const formData = new FormData();
       formData.append('file', {
@@ -42,7 +42,7 @@ export class CameraService {
       formData.append('folder', 'mobile-evidence');
 
       const { UploadClient } = await import('../api/work-order');
-      
+
       const response = await UploadClient.upload(formData);
       // apiFetch automatically parses JSON and returns data property
       if (response && response.url) {

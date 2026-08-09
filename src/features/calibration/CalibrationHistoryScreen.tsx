@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
 import { fetchRecords } from '../../api/calibration';
 import { CalibrationRecord } from '../../types/domain';
 
@@ -10,7 +10,8 @@ export const CalibrationHistoryScreen = ({ route }: any) => {
 
   useEffect(() => {
     loadRecords();
-  }, [assetId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const loadRecords = async () => {
     setLoading(true);
@@ -66,7 +67,7 @@ export const CalibrationHistoryScreen = ({ route }: any) => {
     <View style={styles.container}>
       <Text style={styles.header}>Calibration History</Text>
       <Text style={styles.assetSub}>Asset: {assetId}</Text>
-      
+
       <FlatList
         data={records}
         renderItem={renderRecord}
@@ -92,13 +93,13 @@ const styles = StyleSheet.create({
   header: { fontSize: 28, fontWeight: 'bold', color: '#fff', marginBottom: 4, marginTop: 40 },
   assetSub: { color: '#94a3b8', fontSize: 14, marginBottom: 20 },
   list: { paddingBottom: 20 },
-  card: { 
-    backgroundColor: '#1e293b', 
-    borderRadius: 16, 
-    padding: 16, 
+  card: {
+    backgroundColor: '#1e293b',
+    borderRadius: 16,
+    padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#334155'
+    borderColor: '#334155',
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   date: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
@@ -106,12 +107,12 @@ const styles = StyleSheet.create({
   resultText: { fontSize: 10, fontWeight: 'bold' },
   tech: { color: '#e2e8f0', fontSize: 14, marginBottom: 4 },
   standard: { color: '#94a3b8', fontSize: 13, marginBottom: 12 },
-  measurements: { 
-    flexDirection: 'row', 
-    backgroundColor: '#0f172a', 
-    borderRadius: 12, 
+  measurements: {
+    flexDirection: 'row',
+    backgroundColor: '#0f172a',
+    borderRadius: 12,
     padding: 12,
-    marginBottom: 12
+    marginBottom: 12,
   },
   measureItem: { flex: 1, alignItems: 'center' },
   measureLabel: { color: '#64748b', fontSize: 9, fontWeight: 'bold', textTransform: 'uppercase', marginBottom: 4 },
@@ -120,5 +121,5 @@ const styles = StyleSheet.create({
   notesLabel: { color: '#64748b', fontSize: 11, fontWeight: 'bold', marginBottom: 2 },
   notesText: { color: '#94a3b8', fontSize: 13 },
   emptyContainer: { padding: 40, alignItems: 'center' },
-  emptyText: { color: '#64748b', fontSize: 14 }
+  emptyText: { color: '#64748b', fontSize: 14 },
 });

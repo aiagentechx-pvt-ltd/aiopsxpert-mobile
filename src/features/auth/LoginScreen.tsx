@@ -10,8 +10,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { IAM_BASE_URL } from '../../config';
-import { getAuthContext, setAuthContext, AuthContext } from '../../api/auth-context';
+import { setAuthContext, AuthContext } from '../../api/auth-context';
 import { getPersistentDeviceId } from '../../utils/device-id';
 import { AuthenticationsClient } from '../../api/iam-client';
 
@@ -42,7 +41,7 @@ type Tab = 'password' | 'otp';
 function decodeBase64(str: string): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
   let output = '';
-  str = String(str).replace(/=+$/, '');
+  str = String(str).replace(/[=]+$/, '');
   if (str.length % 4 === 1) {
     throw new Error('Invalid base64 string.');
   }
@@ -79,12 +78,12 @@ function contextFromToken(accessToken: string): AuthContext {
   const c = decodeJwt(accessToken);
   return {
     token: accessToken,
-    userId: String(c['user_id'] ?? c['id'] ?? c['sub'] ?? ''),
-    tenantId: String(c['tenant_id'] ?? c['unitId'] ?? c['unit'] ?? ''),
-    fullName: String(c['fullName'] ?? ''),
-    email: String(c['email'] ?? ''),
-    unitName: String(c['unit'] ?? ''),
-    role: ((c['roles'] as string[]) ?? (c['role_types'] as string[]) ?? [])[0],
+    userId: String(c.user_id ?? c.id ?? c.sub ?? ''),
+    tenantId: String(c.tenant_id ?? c.unitId ?? c.unit ?? ''),
+    fullName: String(c.fullName ?? ''),
+    email: String(c.email ?? ''),
+    unitName: String(c.unit ?? ''),
+    role: ((c.roles as string[]) ?? (c.role_types as string[]) ?? [])[0],
     menuPermissions: [], // populated via /my-menus API now
   };
 }
@@ -110,8 +109,8 @@ export function LoginScreen({ onAuthenticated }: Props) {
     try {
       const deviceId = await getPersistentDeviceId();
       const res = await AuthenticationsClient.login(email, password, deviceId);
-      if (!res.status || !res.data?.accessToken) throw new Error(res.message || 'Login failed');
-      
+      if (!res.status || !res.data?.accessToken) {throw new Error(res.message || 'Login failed');}
+
       const ctx = contextFromToken(res.data.accessToken);
 
       // Fetch menus via dedicated API
@@ -134,7 +133,7 @@ export function LoginScreen({ onAuthenticated }: Props) {
     setBusy(true);
     try {
       const res = await AuthenticationsClient.sendOtp(otpEmail);
-      if (!res.status) throw new Error(res.message || 'Failed to send OTP');
+      if (!res.status) {throw new Error(res.message || 'Failed to send OTP');}
       setOtpSent(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to send OTP');
@@ -149,8 +148,8 @@ export function LoginScreen({ onAuthenticated }: Props) {
     try {
       const deviceId = await getPersistentDeviceId();
       const res = await AuthenticationsClient.verifyOtp(otpEmail, otp, deviceId);
-      if (!res.status || !res.data?.accessToken) throw new Error(res.message || 'Invalid OTP');
-      
+      if (!res.status || !res.data?.accessToken) {throw new Error(res.message || 'Invalid OTP');}
+
       const ctx = contextFromToken(res.data.accessToken);
 
       // Fetch menus via dedicated API

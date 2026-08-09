@@ -96,7 +96,7 @@ export function generateIdempotencyKey(): string {
 
 async function readBucket(key: string): Promise<OfflineEvent[]> {
   const raw = await AsyncStorage.getItem(key);
-  if (!raw) return [];
+  if (!raw) {return [];}
   try {
     return JSON.parse(raw) as OfflineEvent[];
   } catch {
@@ -177,7 +177,7 @@ export async function clearSyncedEvents(): Promise<void> {
 export async function markConflict(eventId: string, conflict: ConflictInfo): Promise<void> {
   const queue = await getQueue();
   const event = queue.find((e) => e.id === eventId);
-  if (!event) return;
+  if (!event) {return;}
   const updated = { ...event, syncStatus: 'conflict' as const, conflict };
   await saveQueue(queue.filter((e) => e.id !== eventId));
   const conflicts = await readBucket(CONFLICT_KEY);
@@ -206,10 +206,10 @@ export async function resolveConflict(
 ): Promise<void> {
   const conflicts = await readBucket(CONFLICT_KEY);
   const event = conflicts.find((e) => e.id === eventId);
-  if (!event) return;
+  if (!event) {return;}
   await writeBucket(CONFLICT_KEY, conflicts.filter((e) => e.id !== eventId));
 
-  if (resolution === 'keep_server') return; // simply discard
+  if (resolution === 'keep_server') {return;} // simply discard
 
   const queue = await getQueue();
   queue.push({
@@ -234,7 +234,7 @@ export async function resolveConflict(
 export async function moveToDLQ(eventId: string): Promise<void> {
   const queue = await getQueue();
   const event = queue.find((e) => e.id === eventId);
-  if (!event) return;
+  if (!event) {return;}
   await saveQueue(queue.filter((e) => e.id !== eventId));
   const dlq = await readBucket(DLQ_KEY);
   dlq.push({ ...event, syncStatus: 'dlq' });
@@ -253,7 +253,7 @@ export async function getDLQ(): Promise<OfflineEvent[]> {
 export async function retryFromDLQ(eventId: string): Promise<void> {
   const dlq = await readBucket(DLQ_KEY);
   const event = dlq.find((e) => e.id === eventId);
-  if (!event) return;
+  if (!event) {return;}
   await writeBucket(DLQ_KEY, dlq.filter((e) => e.id !== eventId));
   const queue = await getQueue();
   queue.push({

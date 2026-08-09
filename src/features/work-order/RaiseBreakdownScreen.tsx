@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ActivityIndicator, ScrollView, Image } from 'react-native';
 import { AssetClient, WorkOrderClient, TemplateClient } from '../../api/work-order';
 import { WorkOrderType, WorkOrderPriority } from '../../types/domain';
-import { API_BASE_URL } from '../../config';
+
 
 export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
   const [qrCode, setQrCode] = useState('');
@@ -10,13 +10,13 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [checklists, setChecklists] = useState<any[]>([]);
-  
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     priority: WorkOrderPriority.High,
     checklistCategoryId: '',
-    photoUrls: [] as string[]
+    photoUrls: [] as string[],
   });
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
         id: route.params.assetId,
         name: route.params.assetName,
         serialNumber: route.params.serialNumber || 'N/A',
-        siteId: route.params.siteId || 'N/A'
+        siteId: route.params.siteId || 'N/A',
       });
     }
   }, [route?.params]);
@@ -46,7 +46,7 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
   };
 
   const handleScan = async () => {
-    if (!qrCode) return;
+    if (!qrCode) {return;}
     setLoading(true);
     try {
       const res = await AssetClient.getByQr(qrCode);
@@ -69,18 +69,18 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
       if (result.assets && result.assets[0]) {
         setLoading(true);
         const fileUri = result.assets[0].uri;
-        
+
         const uploadData = new FormData();
         uploadData.append('file', {
           uri: fileUri,
           type: result.assets[0].type || 'image/jpeg',
-          name: result.assets[0].fileName || 'photo.jpg'
+          name: result.assets[0].fileName || 'photo.jpg',
         } as any);
         uploadData.append('folder', 'work-orders');
 
         const { UploadClient } = await import('../../api/work-order');
         const data = await UploadClient.upload(uploadData);
-        
+
         if (data && data.url) {
           setFormData(prev => ({ ...prev, photoUrls: [...prev.photoUrls, data.url] }));
           Alert.alert('Success', 'Photo uploaded successfully');
@@ -97,7 +97,7 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
   };
 
   const handleSubmit = async () => {
-    if (!asset) return;
+    if (!asset) {return;}
     if (!formData.title) {
       Alert.alert('Error', 'Please enter a title');
       return;
@@ -110,9 +110,9 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
         ...formData,
         type: WorkOrderType.Breakdown,
         assetIds: [asset.id],
-        createdBy: auth.userId 
+        createdBy: auth.userId,
       };
-      
+
       const res = await WorkOrderClient.create(payload);
       if (res && res.id) {
         if (formData.checklistCategoryId) {
@@ -133,17 +133,17 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.header}>Report Breakdown</Text>
-      
+
       {!asset ? (
         <View style={styles.scanSection}>
           <Text style={styles.instruction}>Scan Asset QR Code to Begin</Text>
-          
+
           <TouchableOpacity style={[styles.scanBtn, { marginBottom: 16 }]} onPress={() => navigation.navigate('QrScanner')}>
             <Text style={styles.btnText}>OPEN CAMERA SCANNER</Text>
           </TouchableOpacity>
-          
+
           <Text style={{ color: '#94a3b8', textAlign: 'center', marginBottom: 16 }}>- OR MANUAL ENTRY -</Text>
-          
+
           <View style={styles.mockScanner}>
             <TextInput
               style={styles.input}
@@ -210,7 +210,7 @@ export const RaiseBreakdownScreen = ({ navigation, route }: any) => {
             <Text style={styles.label}>Priority</Text>
             <View style={styles.priorityRow}>
               {[WorkOrderPriority.Medium, WorkOrderPriority.High, WorkOrderPriority.Critical].map(p => (
-                <TouchableOpacity 
+                <TouchableOpacity
                   key={p}
                   style={[styles.priorityBtn, formData.priority === p && styles.priorityBtnActive]}
                   onPress={() => setFormData(prev => ({...prev, priority: p}))}
@@ -257,25 +257,25 @@ const styles = StyleSheet.create({
   scanSection: { flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 100 },
   instruction: { color: '#94a3b8', fontSize: 16, marginBottom: 20 },
   mockScanner: { width: '100%', gap: 16 },
-  input: { 
-    backgroundColor: '#1e293b', 
-    borderWidth: 1, 
-    borderColor: '#334155', 
-    borderRadius: 12, 
-    padding: 16, 
+  input: {
+    backgroundColor: '#1e293b',
+    borderWidth: 1,
+    borderColor: '#334155',
+    borderRadius: 12,
+    padding: 16,
     color: '#fff',
-    fontSize: 16
+    fontSize: 16,
   },
   textArea: { height: 100, textAlignVertical: 'top' },
   scanBtn: { backgroundColor: '#6366f1', padding: 18, borderRadius: 12, alignItems: 'center' },
   btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   formSection: { gap: 24, paddingBottom: 40 },
-  assetCard: { 
-    backgroundColor: '#6366f115', 
-    borderWidth: 1, 
-    borderColor: '#6366f140', 
-    borderRadius: 16, 
-    padding: 20 
+  assetCard: {
+    backgroundColor: '#6366f115',
+    borderWidth: 1,
+    borderColor: '#6366f140',
+    borderRadius: 16,
+    padding: 20,
   },
   assetLabel: { color: '#6366f1', fontSize: 10, fontWeight: 'bold', letterSpacing: 1, marginBottom: 4 },
   assetName: { color: '#fff', fontSize: 20, fontWeight: 'bold', marginBottom: 4 },
@@ -285,14 +285,14 @@ const styles = StyleSheet.create({
   inputGroup: { gap: 8 },
   label: { color: '#94a3b8', fontSize: 14, fontWeight: '600' },
   priorityRow: { flexDirection: 'row', gap: 8 },
-  priorityBtn: { 
-    flex: 1, 
-    paddingVertical: 10, 
-    borderRadius: 8, 
-    backgroundColor: '#1e293b', 
-    borderWidth: 1, 
+  priorityBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: '#1e293b',
+    borderWidth: 1,
     borderColor: '#334155',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   priorityBtnActive: { backgroundColor: '#6366f1', borderColor: '#6366f1' },
   priorityText: { color: '#94a3b8', fontSize: 12, fontWeight: 'bold' },
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#1e293b',
     borderWidth: 1,
-    borderColor: '#334155'
+    borderColor: '#334155',
   },
   checklistBtnActive: { backgroundColor: '#6366f1', borderColor: '#6366f1' },
   checklistText: { color: '#94a3b8', fontSize: 14, fontWeight: 'bold' },
@@ -316,24 +316,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#334155',
     borderStyle: 'dashed',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   photoBtnText: {
     color: '#6366f1',
     fontSize: 14,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   photoPreviewList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 12
+    marginTop: 12,
   },
   photoPreview: {
     width: 60,
     height: 60,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#334155'
-  }
+    borderColor: '#334155',
+  },
 });

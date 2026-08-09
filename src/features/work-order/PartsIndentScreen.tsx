@@ -53,7 +53,7 @@ export const PartsIndentScreen = ({ route, navigation }: any) => {
     setSelectedParts(prev => {
       const current = prev[part.id] ? prev[part.id].requestedQuantity : 0;
       const nextQuantity = Math.max(0, current + delta);
-      
+
       const updated = { ...prev };
       if (nextQuantity === 0) {
         delete updated[part.id];
@@ -80,9 +80,9 @@ export const PartsIndentScreen = ({ route, navigation }: any) => {
         requestedBy: auth.userId,
         items: items.map(item => ({
           partId: item.id,
-          requestedQuantity: item.requestedQuantity
+          requestedQuantity: item.requestedQuantity,
         })),
-        notes: notes.trim()
+        notes: notes.trim(),
       });
 
       Alert.alert('Success', 'Parts request submitted to supervisor for approval.');
@@ -95,8 +95,8 @@ export const PartsIndentScreen = ({ route, navigation }: any) => {
     }
   };
 
-  const filteredParts = parts.filter(p => 
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+  const filteredParts = parts.filter(p =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     p.partNumber.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -114,18 +114,18 @@ export const PartsIndentScreen = ({ route, navigation }: any) => {
         </View>
 
         <View style={styles.quantityControls}>
-          <TouchableOpacity 
-            style={styles.qtyBtn} 
+          <TouchableOpacity
+            style={styles.qtyBtn}
             onPress={() => handleQuantityChange(item, -1)}
             disabled={selectedCount === 0}
           >
             <Text style={[styles.qtyBtnText, selectedCount === 0 && styles.qtyBtnDisabled]}>-</Text>
           </TouchableOpacity>
-          
+
           <Text style={styles.qtyValue}>{selectedCount}</Text>
-          
-          <TouchableOpacity 
-            style={styles.qtyBtn} 
+
+          <TouchableOpacity
+            style={styles.qtyBtn}
             onPress={() => handleQuantityChange(item, 1)}
           >
             <Text style={styles.qtyBtnText}>+</Text>
@@ -187,7 +187,7 @@ export const PartsIndentScreen = ({ route, navigation }: any) => {
           onChangeText={setNotes}
           multiline
         />
-        
+
         <TouchableOpacity
           style={[styles.submitButton, (selectedCount === 0 || submitting) && styles.submitButtonDisabled]}
           onPress={handleSubmit}

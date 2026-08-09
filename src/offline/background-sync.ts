@@ -23,7 +23,7 @@ export interface BackgroundSyncOptions {
 }
 
 export async function registerBackgroundSync(_options: BackgroundSyncOptions = {}): Promise<void> {
-  if (registered) return;
+  if (registered) {return;}
   registered = true;
   // TODO: when RN shells exist, call `NativeModules.BackgroundSyncModule.register(options)`.
   // For now this is intentionally a no-op so the JS code path is testable

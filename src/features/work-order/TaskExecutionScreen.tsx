@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, TextInput,
 import { launchCamera } from 'react-native-image-picker';
 import { TaskClient } from '../../api/work-order';
 import { enqueue } from '../../offline/event-store/offline-store';
-import { API_BASE_URL } from '../../config';
+
 import { isOnline, syncPendingEvents } from '../../offline/sync-engine/sync-engine';
 
 const BREAKDOWN_REASONS = [
@@ -19,7 +19,7 @@ const BREAKDOWN_REASONS = [
   'Corrosion / Wear',
   'Lubrication Failure',
   'Control Panel Error',
-  'Other'
+  'Other',
 ];
 
 const UNABLE_REASONS = [
@@ -28,15 +28,15 @@ const UNABLE_REASONS = [
   'Safety hazard - needs supervisor',
   'Requires vendor / OEM support',
   'Above skill level',
-  'Other'
+  'Other',
 ];
 
 export const TaskExecutionScreen = ({ route, navigation }: any) => {
   const { taskId, task: initialTask } = route.params;
   const [task, setTask] = useState(initialTask);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
-  
+
   useEffect(() => {
     const checkConnection = async () => {
       const online = await isOnline();
@@ -52,7 +52,7 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
     const interval = setInterval(checkConnection, 15000);
     return () => clearInterval(interval);
   }, []);
-  
+
   // Completion evidence fields
   const [remarks, setRemarks] = useState('');
   const [selectedBreakdownReason, setSelectedBreakdownReason] = useState('');
@@ -90,7 +90,7 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
           name: step.title || step.instruction,
           completed: false,
           mandatory: step.requiresSignoff,
-          requiresPhoto: step.requiresPhoto
+          requiresPhoto: step.requiresPhoto,
         }));
         if (loadedSteps.length > 0) {
           setSteps(loadedSteps);
@@ -111,23 +111,23 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
 
   const handleTakePhoto = async () => {
     try {
-      const auth = await import('../../api/auth-context').then(m => m.getAuthContext());
+      await import('../../api/auth-context').then(m => m.getAuthContext());
       const result = await launchCamera({ mediaType: 'photo', quality: 0.7 });
       if (result.assets && result.assets[0]) {
         setLoading(true);
         const fileUri = result.assets[0].uri;
-        
+
         const formData = new FormData();
         formData.append('file', {
           uri: fileUri,
           type: result.assets[0].type || 'image/jpeg',
-          name: result.assets[0].fileName || 'photo.jpg'
+          name: result.assets[0].fileName || 'photo.jpg',
         } as any);
         formData.append('folder', 'work-orders');
 
         const { UploadClient } = await import('../../api/work-order');
         const data = await UploadClient.upload(formData);
-        
+
         if (data && data.url) {
           setPhotoUrls([...photoUrls, data.url]);
           Alert.alert('Success', 'Photo uploaded successfully');
@@ -149,18 +149,18 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
       const { GpsService } = await import('../../services/gps-service');
       const location = await GpsService.getCurrentLocation();
       const auth = await import('../../api/auth-context').then(m => m.getAuthContext());
-      
+
       const { FieldServiceClient } = await import('../../api/work-order');
-      
-      const payload = { 
-        userId: auth.userId, 
+
+      const payload = {
+        userId: auth.userId,
         workOrderId: task.workOrderId,
-        ...location 
+        ...location,
       };
-      
+
       // apiFetch will throw ApiError if not successful
       await FieldServiceClient.checkIn(payload);
-      
+
       setCheckedIn(true);
       Alert.alert('✅ Check-in Successful', 'Your location has been verified. You can now start work.');
     } catch (e) {
@@ -196,7 +196,7 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
       const payload: any = {
         byUserId: auth.userId,
         expectedVersion: task.version,
-        reason: action === 'pause' ? 'Break for parts' : undefined
+        reason: action === 'pause' ? 'Break for parts' : undefined,
       };
 
       if (action === 'complete') {
@@ -209,10 +209,10 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
       if (offline) {
         await enqueue('task_transition', { taskId, action, data: payload });
         Alert.alert('Offline Queued', 'Your action has been saved and will sync when you are back online.');
-        if (action === 'complete') navigation.goBack();
+        if (action === 'complete') {navigation.goBack();}
       } else {
         const res = await TaskClient.transition(taskId, action, payload);
-        
+
         if (res.task) {
           setTask(res.task);
           if (action === 'complete') {
@@ -242,7 +242,7 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
       const res = await TaskClient.transition(taskId, 'unable-to-fix', {
         byUserId: auth.userId,
         expectedVersion: task.version,
-        reason: unableReason
+        reason: unableReason,
       });
       if (res.task) {
         setTask(res.task);
@@ -291,8 +291,8 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
           <View style={styles.checklistSection}>
             <Text style={styles.sectionTitle}>Maintenance Checklist</Text>
             {steps.map((step) => (
-              <TouchableOpacity 
-                key={step.id} 
+              <TouchableOpacity
+                key={step.id}
                 style={[styles.stepCard, step.completed && styles.stepCompleted]}
                 onPress={() => toggleStep(step.id)}
               >
@@ -351,8 +351,8 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
         {task.status === 'assigned' && (
           <>
             {!checkedIn ? (
-              <TouchableOpacity 
-                style={[styles.btnCheckIn, checkingIn && styles.btnDisabled]} 
+              <TouchableOpacity
+                style={[styles.btnCheckIn, checkingIn && styles.btnDisabled]}
                 onPress={handleCheckIn}
                 disabled={checkingIn}
               >
@@ -368,8 +368,8 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
 
         {task.status === 'in_progress' && (
           <>
-            <TouchableOpacity 
-              style={[styles.btnSuccess, (!allMandatoryDone || !selectedBreakdownReason) && styles.btnDisabled]} 
+            <TouchableOpacity
+              style={[styles.btnSuccess, (!allMandatoryDone || !selectedBreakdownReason) && styles.btnDisabled]}
               onPress={() => handleAction('complete')}
             >
               <Text style={styles.btnText}>✅ COMPLETE & SUBMIT</Text>
@@ -524,5 +524,5 @@ const styles = StyleSheet.create({
   modalClose: { marginTop: 12, alignItems: 'center', padding: 12 },
   modalCloseText: { color: '#64748b', fontSize: 14 },
   offlineBanner: { backgroundColor: '#f59e0b', paddingVertical: 8, paddingHorizontal: 16, alignItems: 'center' },
-  offlineBannerText: { color: '#000', fontSize: 13, fontWeight: 'bold' }
+  offlineBannerText: { color: '#000', fontSize: 13, fontWeight: 'bold' },
 });

@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Alert, 
-  ScrollView, 
-  TextInput, 
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  ScrollView,
+  TextInput,
   ActivityIndicator,
   Switch,
-  Image
+  Image,
 } from 'react-native';
 import { CameraService } from '../../services/camera-service';
 import { enqueue } from '../../offline/event-store/offline-store';
@@ -17,10 +17,10 @@ import { isOnline } from '../../offline/sync-engine/sync-engine';
 
 export const CalibrationRecordScreen = ({ route, navigation }: any) => {
   const { assetId, scheduleId, workOrderId } = route.params;
-  
+
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
-  
+
   // Form fields
   const [technician, setTechnician] = useState('');
   const [referenceStandard, setReferenceStandard] = useState('');
@@ -118,16 +118,16 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
         await enqueue({
           eventType: 'RecordCalibration',
           payload,
-          tenantId: 'current-tenant' // Handled by sync engine
+          tenantId: 'current-tenant', // Handled by sync engine
         });
         Alert.alert('Offline Mode', 'Calibration record saved locally and will sync when online.', [
-          { text: 'OK', onPress: () => navigation.goBack() }
+          { text: 'OK', onPress: () => navigation.goBack() },
         ]);
       } else {
         const { CalibrationClient } = await import('../../api/calibration');
         await CalibrationClient.recordCalibration(payload);
         Alert.alert('Success', 'Calibration record submitted successfully.', [
-          { text: 'OK', onPress: () => navigation.goBack() }
+          { text: 'OK', onPress: () => navigation.goBack() },
         ]);
       }
     } catch (err) {
@@ -135,7 +135,7 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
       await enqueue({
         eventType: 'RecordCalibration',
         payload,
-        tenantId: 'current-tenant'
+        tenantId: 'current-tenant',
       });
       navigation.goBack();
     } finally {
@@ -157,18 +157,18 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
 
       <View style={styles.section}>
         <Text style={styles.label}>Technician Name *</Text>
-        <TextInput 
-          style={styles.input} 
-          value={technician} 
+        <TextInput
+          style={styles.input}
+          value={technician}
           onChangeText={setTechnician}
           placeholder="Enter your name"
           placeholderTextColor="#666"
         />
 
         <Text style={styles.label}>Reference Standard *</Text>
-        <TextInput 
-          style={styles.input} 
-          value={referenceStandard} 
+        <TextInput
+          style={styles.input}
+          value={referenceStandard}
           onChangeText={setReferenceStandard}
           placeholder="e.g. NIST-S100"
           placeholderTextColor="#666"
@@ -178,8 +178,8 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
       <View style={styles.section}>
         <View style={styles.row}>
           <Text style={styles.sectionTitle}>Result: {isPass ? 'PASS' : 'FAIL'}</Text>
-          <Switch 
-            value={isPass} 
+          <Switch
+            value={isPass}
             onValueChange={setIsPass}
             trackColor={{ false: '#ff4d4d', true: '#00cc66' }}
           />
@@ -191,8 +191,8 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
         <View style={styles.grid}>
           <View style={styles.gridItem}>
             <Text style={styles.label}>Expected</Text>
-            <TextInput 
-              style={styles.input} 
+            <TextInput
+              style={styles.input}
               keyboardType="numeric"
               value={expectedValue}
               onChangeText={setExpectedValue}
@@ -200,8 +200,8 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
           </View>
           <View style={styles.gridItem}>
             <Text style={styles.label}>Measured</Text>
-            <TextInput 
-              style={styles.input} 
+            <TextInput
+              style={styles.input}
               keyboardType="numeric"
               value={measuredValue}
               onChangeText={setMeasuredValue}
@@ -209,8 +209,8 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
           </View>
           <View style={styles.gridItem}>
             <Text style={styles.label}>Tolerance</Text>
-            <TextInput 
-              style={styles.input} 
+            <TextInput
+              style={styles.input}
               keyboardType="numeric"
               value={tolerance}
               onChangeText={setTolerance}
@@ -224,8 +224,8 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
         <View style={styles.row}>
           <View style={[styles.gridItem, { marginRight: 10 }]}>
             <Text style={styles.label}>Temp (°C)</Text>
-            <TextInput 
-              style={styles.input} 
+            <TextInput
+              style={styles.input}
               keyboardType="numeric"
               value={temp}
               onChangeText={setTemp}
@@ -233,8 +233,8 @@ export const CalibrationRecordScreen = ({ route, navigation }: any) => {
           </View>
           <View style={styles.gridItem}>
             <Text style={styles.label}>Humidity (%)</Text>
-            <TextInput 
-              style={styles.input} 
+            <TextInput
+              style={styles.input}
               keyboardType="numeric"
               value={humidity}
               onChangeText={setHumidity}
@@ -324,28 +324,28 @@ const styles = StyleSheet.create({
   section: { marginBottom: 20, backgroundColor: 'rgba(255,255,255,0.05)', padding: 15, borderRadius: 12 },
   sectionTitle: { fontSize: 16, fontWeight: '600', color: '#38bdf8', marginBottom: 15 },
   label: { fontSize: 13, color: '#94a3b8', marginBottom: 8 },
-  input: { 
-    backgroundColor: 'rgba(255,255,255,0.05)', 
-    borderWidth: 1, 
-    borderColor: 'rgba(255,255,255,0.1)', 
-    borderRadius: 8, 
-    padding: 12, 
+  input: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    borderRadius: 8,
+    padding: 12,
     color: '#fff',
-    fontSize: 15
+    fontSize: 15,
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   grid: { flexDirection: 'row', justifyContent: 'space-between' },
   gridItem: { flex: 1, marginHorizontal: 4 },
-  submitButton: { 
-    backgroundColor: '#38bdf8', 
-    padding: 16, 
-    borderRadius: 12, 
+  submitButton: {
+    backgroundColor: '#38bdf8',
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
     shadowColor: '#38bdf8',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
-    elevation: 5
+    elevation: 5,
   },
   disabledButton: { opacity: 0.6 },
   submitText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },

@@ -21,7 +21,7 @@ export class OfflineEventStore {
       payload: input.payload,
       syncStatus: EdgeSyncStatus.Pending,
       version: 1,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
 

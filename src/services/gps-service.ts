@@ -46,7 +46,7 @@ export class GpsService {
    */
   static async getCurrentLocation(): Promise<GpsCoordinates> {
     console.log('[GpsService] Requesting current location...');
-    
+
     // Mocking the Geolocation.getCurrentPosition call
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -54,7 +54,7 @@ export class GpsService {
           lat: 40.7128 + (Math.random() * 0.001),
           lng: -74.0060 + (Math.random() * 0.001),
           accuracy: 10 + Math.random() * 5,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         });
       }, 500);
     });
@@ -64,7 +64,7 @@ export class GpsService {
    * Start background tracking with periodic sync to backend
    */
   static async startBackgroundTracking(tenantId: string, userId: string): Promise<void> {
-    if (this.trackingInterval) return;
+    if (this.trackingInterval) {return;}
 
     const hasPermission = await this.requestPermissions();
     if (!hasPermission) {

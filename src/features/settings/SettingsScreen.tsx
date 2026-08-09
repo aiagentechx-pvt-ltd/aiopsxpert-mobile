@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
-import { getPendingEvents, clearSyncedEvents, saveQueue } from '../../offline/event-store/offline-store';
+import { getPendingEvents, saveQueue } from '../../offline/event-store/offline-store';
 import { syncPendingEvents } from '../../offline/sync-engine/sync-engine';
 
 export const SettingsScreen = () => {
@@ -39,8 +39,8 @@ export const SettingsScreen = () => {
       'Are you sure you want to permanently delete all failed events? This action cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Clear', 
+        {
+          text: 'Clear',
           style: 'destructive',
           onPress: async () => {
             // Re-fetch all, keep only pending, remove failed.
@@ -49,8 +49,8 @@ export const SettingsScreen = () => {
             const nonFailed = queue.filter(e => e.syncStatus !== 'failed');
             await saveQueue(nonFailed);
             loadStats();
-          }
-        }
+          },
+        },
       ]
     );
   };
@@ -58,7 +58,7 @@ export const SettingsScreen = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Offline Sync</Text>
-      
+
       <View style={styles.statsCard}>
         <View style={styles.statRow}>
           <Text style={styles.statLabel}>Pending Events:</Text>
@@ -70,8 +70,8 @@ export const SettingsScreen = () => {
         </View>
       </View>
 
-      <TouchableOpacity 
-        style={[styles.button, isSyncing && styles.buttonDisabled]} 
+      <TouchableOpacity
+        style={[styles.button, isSyncing && styles.buttonDisabled]}
         onPress={handleForceSync}
         disabled={isSyncing}
       >

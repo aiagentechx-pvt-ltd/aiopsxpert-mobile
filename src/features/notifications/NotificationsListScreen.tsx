@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 
 export const NotificationsListScreen = ({ navigation }: any) => {
-  const [notifications, setNotifications] = useState<any[]>([
+  const [notifications] = useState<any[]>([
     { id: '1', title: 'Task Assigned', body: 'New breakdown at Conveyor 4', type: 'task', entityId: 'WO-1234', timestamp: new Date().toISOString() },
     { id: '2', title: 'Parts Available', body: 'Your part indent PI-789 is ready', type: 'parts', entityId: 'PI-789', timestamp: new Date().toISOString() },
     { id: '3', title: 'Calibration Overdue', body: 'Pressure Gauge PG-001 needs calibration', type: 'calibration', entityId: 'PG-001', timestamp: new Date().toISOString() },
   ]);
-  const [loading, setLoading] = useState(false);
+  
 
   return (
     <View style={styles.container}>
@@ -20,8 +20,8 @@ export const NotificationsListScreen = ({ navigation }: any) => {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => {
-            if (item.type === 'task') navigation.navigate('Tasks');
-            if (item.type === 'calibration') navigation.navigate('CalibrationTasks');
+            if (item.type === 'task') {navigation.navigate('Tasks');}
+            if (item.type === 'calibration') {navigation.navigate('CalibrationTasks');}
           }}>
             <View style={styles.typeBadge}>
               <Text style={styles.typeText}>{item.type.toUpperCase()}</Text>

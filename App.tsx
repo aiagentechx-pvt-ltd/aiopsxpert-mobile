@@ -9,7 +9,7 @@ import { getAuthContext, AuthContext, setAuthContext } from './src/api/auth-cont
 import { ScreenRegistry } from './src/navigation/ScreenRegistry';
 import { ROUTES } from './src/constants/routes';
 import { AuthenticationsClient } from './src/api/iam-client';
-import { Bell, LayoutDashboard, ClipboardList, BookOpen, UserCheck, Wrench, FileText, CheckSquare, BarChart2, User, PlusCircle, AlertTriangle, Tag, RefreshCw, Activity, Settings, Calendar, File, Users } from 'lucide-react-native';
+import { Bell, LayoutDashboard, ClipboardList, BookOpen, FileText, CheckSquare, BarChart2, User, PlusCircle, AlertTriangle, Tag, RefreshCw, Activity, Settings, Calendar, File, Users } from 'lucide-react-native';
 import { WorkOrderListScreen } from './src/features/work-order/WorkOrderListScreen';
 import { ProfileScreen } from './src/features/profile/ProfileScreen';
 
@@ -42,17 +42,17 @@ function getIconForPath(path: string) {
 // Helper to recursively check menu permissions and build permitted screens
 function buildPermittedScreens(menus: any[] = []): Array<{ name: string; component: any; path: string }> {
   const screens: Array<{ name: string; component: any; path: string }> = [];
-  
+
   // We'll always ensure Tasks is available as a fallback dashboard if they have work orders
   // But let's build the array based on what's in the registry
-  
+
   const processMenu = (menu: any) => {
     if (typeof menu === 'string') {
       if (ScreenRegistry[menu]) {
         screens.push({
           name: menu.replace('/', ''),
           component: ScreenRegistry[menu],
-          path: menu
+          path: menu,
         });
       }
       return;
@@ -62,15 +62,15 @@ function buildPermittedScreens(menus: any[] = []): Array<{ name: string; compone
       screens.push({
         name: menu.name || menu.path.replace('/', ''),
         component: ScreenRegistry[menu.path],
-        path: menu.path
+        path: menu.path,
       });
     }
-    if (menu.subMenuData) menu.subMenuData.forEach(processMenu);
-    if (menu.subMenuChildren) menu.subMenuChildren.forEach(processMenu);
+    if (menu.subMenuData) {menu.subMenuData.forEach(processMenu);}
+    if (menu.subMenuChildren) {menu.subMenuChildren.forEach(processMenu);}
   };
-  
+
   menus.forEach(processMenu);
-  
+
   // Deduplicate by path
   const unique = screens.filter((s, idx, arr) => arr.findIndex(item => item.path === s.path) === idx);
   return unique;
@@ -114,7 +114,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!auth) return;
+    if (!auth) {return;}
 
     const registerDeviceToken = async () => {
       try {
@@ -125,15 +125,15 @@ export default function App() {
 
         if (enabled) {
           const token = await messaging().getToken();
-          
+
           await fetch(`${API_BASE_URL}/workforce/users/${auth.userId}/device-token`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'x-tenant-id': auth.tenantId,
-              'Authorization': `Bearer ${auth.token}`
+              'Authorization': `Bearer ${auth.token}`,
             },
-            body: JSON.stringify({ token })
+            body: JSON.stringify({ token }),
           }).catch(err => console.log('Silently failing to register token locally', err));
         }
       } catch (e) {
@@ -146,7 +146,7 @@ export default function App() {
     // Foreground message handler
     const unsubscribe = messaging().onMessage(async (remoteMessage: any) => {
       Alert.alert(
-        remoteMessage.notification?.title || 'New Notification', 
+        remoteMessage.notification?.title || 'New Notification',
         remoteMessage.notification?.body
       );
     });
@@ -185,7 +185,7 @@ export default function App() {
           <Tab.Navigator
             screenOptions={({ route }) => ({
               tabBarIcon: ({ color, size }) => {
-                if (route.name === 'Profile') return <User color={color} size={size} />;
+                if (route.name === 'Profile') {return <User color={color} size={size} />;}
                 const screenMeta = permittedScreens.find(s => s.name === route.name);
                 const IconComponent = screenMeta ? getIconForPath(screenMeta.path) : LayoutDashboard;
                 return <IconComponent color={color} size={size} />;
@@ -198,10 +198,10 @@ export default function App() {
           >
             {permittedScreens.length > 0 ? (
               permittedScreens.map(screen => (
-                <Tab.Screen 
-                  key={screen.path} 
-                  name={screen.name} 
-                  component={screen.component} 
+                <Tab.Screen
+                  key={screen.path}
+                  name={screen.name}
+                  component={screen.component}
                 />
               ))
             ) : (
@@ -220,10 +220,10 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f172a'
+    backgroundColor: '#0f172a',
   },
   content: {
-    flex: 1
+    flex: 1,
   },
   tabBar: {
     backgroundColor: '#1e293b',
@@ -231,5 +231,5 @@ const styles = StyleSheet.create({
     borderTopColor: '#334155',
     paddingBottom: 5,
     height: 60,
-  }
+  },
 });

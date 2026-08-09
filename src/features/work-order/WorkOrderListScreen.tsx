@@ -13,10 +13,12 @@ export const WorkOrderListScreen = ({ navigation }: any) => {
 
   useEffect(() => {
     loadTasks();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     filterTasks();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, allTasks]);
 
   const loadTasks = useCallback(async () => {

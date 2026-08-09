@@ -87,7 +87,7 @@ describe('OfflineStore', () => {
     const mockQueue = [
       { id: '1', syncStatus: 'pending' },
       { id: '2', syncStatus: 'synced' },
-      { id: '3', syncStatus: 'failed' }
+      { id: '3', syncStatus: 'failed' },
     ];
     (AsyncStorage.getItem as any).mockResolvedValueOnce(JSON.stringify(mockQueue));
 
@@ -100,7 +100,7 @@ describe('OfflineStore', () => {
     const mockQueue = [
       { id: '1', syncStatus: 'pending' },
       { id: '2', syncStatus: 'synced' },
-      { id: '3', syncStatus: 'failed' }
+      { id: '3', syncStatus: 'failed' },
     ];
     (AsyncStorage.getItem as any).mockResolvedValueOnce(JSON.stringify(mockQueue));
 
@@ -124,7 +124,7 @@ describe('OfflineStore', () => {
 
   it('generateIdempotencyKey produces unique v4 UUIDs', () => {
     const keys = new Set<string>();
-    for (let i = 0; i < 50; i += 1) keys.add(generateIdempotencyKey());
+    for (let i = 0; i < 50; i += 1) {keys.add(generateIdempotencyKey());}
     expect(keys.size).toBe(50);
   });
 

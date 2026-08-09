@@ -44,7 +44,7 @@ export type PutFn = (uploadUrl: string, localUri: string, mimeType: string) => P
 
 async function readQueue(): Promise<UploadItem[]> {
   const raw = await AsyncStorage.getItem(UPLOAD_KEY);
-  if (!raw) return [];
+  if (!raw) {return [];}
   try {
     return JSON.parse(raw) as UploadItem[];
   } catch {
@@ -68,7 +68,7 @@ export async function enqueueUpload(
 ): Promise<string> {
   const queue = await readQueue();
   const existing = queue.find((u) => u.localUri === localUri && u.mimeType === mimeType && u.status !== 'failed');
-  if (existing) return existing.id;
+  if (existing) {return existing.id;}
 
   const item: UploadItem = {
     id: `upload_${generateIdempotencyKey()}`,
@@ -111,7 +111,7 @@ export async function processPendingUploads(presign: PresignFn, put: PutFn): Pro
 
   for (let i = 0; i < queue.length; i++) {
     const item = queue[i];
-    if (item.status === 'done' || item.status === 'failed') continue;
+    if (item.status === 'done' || item.status === 'failed') {continue;}
     try {
       item.status = 'uploading';
       mutated = true;
@@ -136,14 +136,14 @@ export async function processPendingUploads(presign: PresignFn, put: PutFn): Pro
     }
   }
 
-  if (mutated) await writeQueue(queue);
+  if (mutated) {await writeQueue(queue);}
   return completed;
 }
 
 export async function retryFailed(placeholderId: string): Promise<void> {
   const queue = await readQueue();
   const item = queue.find((u) => u.id === placeholderId);
-  if (!item) return;
+  if (!item) {return;}
   item.status = 'pending';
   item.retryCount = 0;
   item.lastError = undefined;

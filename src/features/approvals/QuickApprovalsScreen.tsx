@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  ActivityIndicator, RefreshControl, Modal, TextInput, Alert
+  ActivityIndicator, RefreshControl, Modal, TextInput, Alert,
 } from 'react-native';
 import { WorkRequestClient } from '../../api/work-order';
 import { getAuthContext } from '../../api/auth-context';
@@ -19,7 +19,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   other: 'Other',
 };
 
-export const QuickApprovalsScreen = ({ navigation }: any) => {
+export const QuickApprovalsScreen = ({ navigation: _navigation }: any) => {
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -31,6 +31,7 @@ export const QuickApprovalsScreen = ({ navigation }: any) => {
   useEffect(() => {
     getAuthContext().then(a => setUserId(a.userId)).catch(() => {});
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const load = useCallback(async () => {
@@ -43,6 +44,7 @@ export const QuickApprovalsScreen = ({ navigation }: any) => {
       setLoading(false);
       setRefreshing(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleAcknowledge = async (id: string) => {
@@ -58,7 +60,7 @@ export const QuickApprovalsScreen = ({ navigation }: any) => {
   };
 
   const handleReject = async () => {
-    if (!rejectModal) return;
+    if (!rejectModal) {return;}
     if (!rejectReason.trim()) {
       Alert.alert('Required', 'Please enter a rejection reason.');
       return;
@@ -162,7 +164,7 @@ export const QuickApprovalsScreen = ({ navigation }: any) => {
     );
   };
 
-  if (loading) return <View style={styles.center}><ActivityIndicator color="#6366f1" /></View>;
+  if (loading) {return <View style={styles.center}><ActivityIndicator color="#6366f1" /></View>;}
 
   return (
     <View style={styles.container}>

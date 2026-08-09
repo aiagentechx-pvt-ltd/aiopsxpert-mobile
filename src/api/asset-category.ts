@@ -1,4 +1,4 @@
-import { AssetCategoryResponse } from '../types/api-contracts';
+
 import { apiFetch } from './work-order';
 
 export class AssetCategoryClient {

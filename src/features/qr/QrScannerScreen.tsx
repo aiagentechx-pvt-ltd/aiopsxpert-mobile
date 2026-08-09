@@ -20,9 +20,9 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
   }, [hasPermission, requestPermission]);
 
   const onCodeScanned = async (codes: any[]) => {
-    if (scanned || codes.length === 0) return;
+    if (scanned || codes.length === 0) {return;}
     const value = codes[0].value;
-    if (!value) return;
+    if (!value) {return;}
 
     setScanned(true);
     setLoading(true);
@@ -35,20 +35,19 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
         setLoading(false);
         return;
       }
+      await getAuthContext();
 
-      const auth = await getAuthContext();
-      
       Alert.alert(
         'Asset Found',
         `${asset.name} (${asset.serialNumber})\nWhat would you like to do?`,
         [
           { text: 'Cancel', onPress: () => { setScanned(false); setLoading(false); }, style: 'cancel' },
-          { 
-            text: 'Report Issue', 
+          {
+            text: 'Report Issue',
             onPress: () => {
               setLoading(false);
               navigation.navigate('RaiseBreakdown', { assetId: asset.id, assetName: asset.name });
-            } 
+            },
           },
           // Executor could go to TaskExecution if an active task exists
           {
@@ -57,22 +56,22 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
               setLoading(false);
               Alert.alert('Info', 'Executor task execution flow not fully hooked up here yet.');
               setScanned(false);
-            }
+            },
           },
           {
             text: 'Record Calibration',
             onPress: () => {
               setLoading(false);
               navigation.navigate('RecordCalibration', { assetId: asset.id });
-            }
+            },
           },
           {
             text: 'View Calibration History',
             onPress: () => {
               setLoading(false);
               navigation.navigate('CalibrationHistory', { assetId: asset.id });
-            }
-          }
+            },
+          },
         ]
       );
     } catch (e: any) {
@@ -111,7 +110,7 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
         isActive={!scanned}
         codeScanner={codeScanner}
       />
-      
+
       {loading && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#6366f1" />
@@ -179,5 +178,5 @@ const styles = StyleSheet.create({
     color: 'white',
     marginTop: 10,
     fontSize: 16,
-  }
+  },
 });

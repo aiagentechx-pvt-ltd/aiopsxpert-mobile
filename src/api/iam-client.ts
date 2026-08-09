@@ -13,8 +13,8 @@ export class AuthenticationsClient {
 
   private static async post(path: string, body: unknown, token?: string) {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    
+    if (token) {headers.Authorization = `Bearer ${token}`;}
+
     const res = await fetch(`${IAM_BASE_URL}/${this.BASE_PATH}/${path}`, {
       method: 'POST',
       headers,

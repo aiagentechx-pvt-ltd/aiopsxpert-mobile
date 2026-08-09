@@ -21,7 +21,7 @@
  */
 
 import NetInfo from '@react-native-community/netinfo';
-import { API_BASE_URL } from '../../config';
+
 import {
   ConflictInfo,
   OfflineEvent,
@@ -63,10 +63,10 @@ function categorizeError(
   if (error instanceof ApiError) {
     if (error.status === 409) {
       const body = (error.body ?? {}) as Record<string, unknown>;
-      const serverState = (body['serverState'] ?? body) as Record<string, unknown>;
+      const serverState = (body.serverState ?? body) as Record<string, unknown>;
       const message =
-        typeof body['message'] === 'string'
-          ? body['message']
+        typeof body.message === 'string'
+          ? body.message
           : 'Server has a newer version of this record';
       const diffs: ConflictInfo['diffs'] = [];
       return {
@@ -192,18 +192,18 @@ let syncInterval: ReturnType<typeof setInterval> | null = null;
 let netInfoUnsubscribe: (() => void) | null = null;
 
 export function startAutoSync(intervalMs: number = 30_000): void {
-  if (syncInterval) clearInterval(syncInterval);
+  if (syncInterval) {clearInterval(syncInterval);}
 
   syncInterval = setInterval(async () => {
     const online = await isOnline();
-    if (!online) return;
+    if (!online) {return;}
     const pending = await getPendingEvents();
     if (pending.length > 0) {
       await syncPendingEvents();
     }
   }, intervalMs);
 
-  if (netInfoUnsubscribe) netInfoUnsubscribe();
+  if (netInfoUnsubscribe) {netInfoUnsubscribe();}
   netInfoUnsubscribe = NetInfo.addEventListener(async (state) => {
     if (state.isConnected && state.isInternetReachable) {
       // Reconnect — drain the queue FIFO.

@@ -26,12 +26,12 @@ export default function CheckInScreen({ route, navigation }: any) {
   };
 
   const handleCheckIn = async () => {
-    if (!location || !workOrderId) return;
-    
+    if (!location || !workOrderId) {return;}
+
     setCheckingIn(true);
     try {
       const auth = await getAuthContext();
-      if (!auth) throw new Error('Not authenticated');
+      if (!auth) {throw new Error('Not authenticated');}
 
       const { FieldServiceClient } = await import('../../api/work-order');
       const payload = {
@@ -39,11 +39,11 @@ export default function CheckInScreen({ route, navigation }: any) {
         lng: location.lng.toString(),
         accuracy: location.accuracy.toString(),
       };
-      
+
       await FieldServiceClient.checkInForWorkOrder(workOrderId, payload);
 
       Alert.alert('Success', 'You are checked in!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
+        { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       Alert.alert('Check-in Failed', error.message || 'Are you at the correct location?');
@@ -91,8 +91,8 @@ export default function CheckInScreen({ route, navigation }: any) {
         )}
       </View>
 
-      <TouchableOpacity 
-        style={[styles.button, (!location || location.accuracy > 50 || checkingIn) && styles.buttonDisabled]} 
+      <TouchableOpacity
+        style={[styles.button, (!location || location.accuracy > 50 || checkingIn) && styles.buttonDisabled]}
         onPress={handleCheckIn}
         disabled={!location || location.accuracy > 50 || checkingIn}
       >
@@ -120,5 +120,5 @@ const styles = StyleSheet.create({
   buttonDisabled: { backgroundColor: '#94a3b8' },
   buttonText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
   secondaryButton: { padding: 16, alignItems: 'center', marginTop: 12 },
-  secondaryButtonText: { color: '#2563eb', fontWeight: 'bold' }
+  secondaryButtonText: { color: '#2563eb', fontWeight: 'bold' },
 });

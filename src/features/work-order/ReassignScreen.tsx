@@ -15,11 +15,6 @@ import {
 import { TaskClient, WorkforceClient } from '../../api/work-order';
 import { getAuthContext } from '../../api/auth-context';
 
-const STATUS_COLORS: Record<string, string> = {
-  unable_to_fix: '#ef4444',
-  assigned: '#8b5cf6',
-  in_progress: '#f59e0b',
-};
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: '#64748b',
@@ -72,7 +67,7 @@ export const ReassignScreen = ({ navigation }: any) => {
   };
 
   const handleReassign = async () => {
-    if (!selectedTask || !selectedWorker) return;
+    if (!selectedTask || !selectedWorker) {return;}
     if (!reassignReason.trim()) {
       Alert.alert('Reason Required', 'Please provide a reason for the reassignment.');
       return;
@@ -89,7 +84,7 @@ export const ReassignScreen = ({ navigation }: any) => {
         supervisorTriggered: true,
         targetUserId: selectedWorker.id,
       });
-      
+
       Alert.alert('Success', `Task reassigned to ${selectedWorker.name}`);
       setSelectedTask(null);
       setSelectedWorker(null);

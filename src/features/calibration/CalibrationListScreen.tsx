@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { fetchSchedules } from '../../api/calibration';
 import { CalibrationSchedule } from '../../types/domain';
 
@@ -26,7 +26,7 @@ export const CalibrationListScreen = ({ navigation }: any) => {
           standardReference: 'ISO 17025',
           nextDueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
           intervalValue: 30,
-          intervalType: 'days'
+          intervalType: 'days',
         } as any,
         {
           id: '2',
@@ -34,8 +34,8 @@ export const CalibrationListScreen = ({ navigation }: any) => {
           standardReference: 'NIST',
           nextDueDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
           intervalValue: 90,
-          intervalType: 'days'
-        } as any
+          intervalType: 'days',
+        } as any,
       ]);
     } finally {
       setLoading(false);
@@ -48,20 +48,20 @@ export const CalibrationListScreen = ({ navigation }: any) => {
     const diff = dueDate.getTime() - now.getTime();
     const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
 
-    if (diff < 0) return { label: 'OVERDUE', color: '#ef4444' };
-    if (days <= 7) return { label: 'DUE SOON', color: '#f59e0b' };
+    if (diff < 0) {return { label: 'OVERDUE', color: '#ef4444' };}
+    if (days <= 7) {return { label: 'DUE SOON', color: '#f59e0b' };}
     return { label: 'HEALTHY', color: '#10b981' };
   };
 
   const renderSchedule = ({ item }: { item: CalibrationSchedule }) => {
     const status = getStatusInfo(item.nextDueDate.toString());
     return (
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.card}
-        onPress={() => navigation.navigate('RecordCalibration', { 
-          assetId: item.assetId, 
+        onPress={() => navigation.navigate('RecordCalibration', {
+          assetId: item.assetId,
           scheduleId: item.id,
-          referenceStandard: item.standardReference
+          referenceStandard: item.standardReference,
         })}
       >
         <View style={styles.cardHeader}>
@@ -95,7 +95,7 @@ export const CalibrationListScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Calibration Tasks</Text>
-      
+
       <FlatList
         data={schedules}
         renderItem={renderSchedule}
@@ -120,13 +120,13 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f172a', padding: 16 },
   header: { fontSize: 28, fontWeight: 'bold', color: '#fff', marginBottom: 20, marginTop: 40 },
   list: { paddingBottom: 20 },
-  card: { 
-    backgroundColor: '#1e293b', 
-    borderRadius: 16, 
-    padding: 16, 
+  card: {
+    backgroundColor: '#1e293b',
+    borderRadius: 16,
+    padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#334155'
+    borderColor: '#334155',
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   assetId: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
@@ -136,15 +136,15 @@ const styles = StyleSheet.create({
   detailItem: { flex: 1 },
   label: { color: '#64748b', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase', marginBottom: 4 },
   value: { color: '#e2e8f0', fontSize: 14, fontWeight: '600' },
-  footer: { 
-    borderTopWidth: 1, 
-    borderTopColor: '#334155', 
-    paddingTop: 12, 
-    flexDirection: 'row', 
-    justifyContent: 'space-between' 
+  footer: {
+    borderTopWidth: 1,
+    borderTopColor: '#334155',
+    paddingTop: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   dueLabel: { color: '#94a3b8', fontSize: 13 },
   dueValue: { fontSize: 14, fontWeight: 'bold' },
   emptyContainer: { padding: 40, alignItems: 'center' },
-  emptyText: { color: '#64748b', fontSize: 14 }
+  emptyText: { color: '#64748b', fontSize: 14 },
 });

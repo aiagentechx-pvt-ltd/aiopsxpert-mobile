@@ -24,12 +24,13 @@ export async function apiFetch(path: string, options: ApiFetchOptions = {}, apiU
     'Content-Type': 'application/json',
     'x-tenant-id': auth.tenantId,
     'Authorization': `Bearer ${auth.token}`,
-    ...((options.headers as Record<string, string>) || {})
+    ...((options.headers as Record<string, string>) || {}),
   };
   if (options.idempotencyKey) {
     headers['X-Idempotency-Key'] = options.idempotencyKey;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { idempotencyKey, ...rest } = options;
   const response = await fetch(`${apiUrl}${path}`, { ...rest, headers });
 
