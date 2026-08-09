@@ -176,7 +176,7 @@ export function LoginScreen({ onAuthenticated }: Props) {
           <View style={styles.logoBox}>
             <Text style={styles.logoText}>MMS</Text>
           </View>
-          <Text style={styles.title}>AIAgentX MMS</Text>
+          <Text style={styles.title}>AIOpsXpert</Text>
           <Text style={styles.subtitle}>Sign in to your workspace</Text>
         </View>
 
