@@ -14,23 +14,6 @@ import { setAuthContext, AuthContext } from '../../api/auth-context';
 import { getPersistentDeviceId } from '../../utils/device-id';
 import { AuthenticationsClient } from '../../api/iam-client';
 
-function generateUUID() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-
-const DEVICE_ID_KEY = '@mms_device_id';
-
-async function getPersistentDeviceId(): Promise<string> {
-  let deviceId = await AsyncStorage.getItem(DEVICE_ID_KEY);
-  if (!deviceId) {
-    deviceId = generateUUID();
-    await AsyncStorage.setItem(DEVICE_ID_KEY, deviceId);
-  }
-  return deviceId;
-}
 
 interface Props {
   onAuthenticated: () => void;
