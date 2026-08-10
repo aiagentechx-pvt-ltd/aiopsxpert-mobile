@@ -14,6 +14,16 @@ import { syncPendingEvents } from './sync-engine';
 import * as OfflineStore from '../event-store/offline-store';
 import * as WorkOrderApi from '../../api/work-order';
 
+// NetInfo is only touched by startAutoSync(); syncPendingEvents() never calls it.
+// Mock it so the spec does not load the package's untranspiled source, which the
+// Node test runner cannot parse.
+vi.mock('@react-native-community/netinfo', () => ({
+  default: {
+    addEventListener: vi.fn(() => vi.fn()),
+    fetch: vi.fn(async () => ({ isConnected: true })),
+  },
+}));
+
 vi.mock('../event-store/offline-store', () => ({
   getPendingEvents: vi.fn(),
   markSynced: vi.fn(),
