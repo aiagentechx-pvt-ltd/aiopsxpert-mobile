@@ -1,0 +1,56 @@
+# =============================================================================
+# AIOpsXpert Mobile — iOS CI
+#
+# Unsigned iOS *simulator* build-check. Verifies the native iOS project compiles
+# (pods resolve, Swift/Obj-C builds) without needing an Apple Developer account,
+# certificates, or provisioning profiles.
+#
+# This does NOT produce a distributable .ipa. A signed device build / TestFlight
+# upload would require Apple signing assets supplied as repo secrets and is a
+# separate, larger setup.
+# =============================================================================
+name: Mobile iOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install CocoaPods (pinned via Gemfile) and pods
+        run: |
+          # Respect the CocoaPods/xcodeproj version pins in the app's Gemfile.
+          bundle install
+          cd ios && bundle exec pod install
+
+      - name: Build iOS app for simulator (unsigned)
+        run: |
+          xcodebuild \
+            -workspace ios/MobileNew.xcworkspace \
+            -scheme MobileNew \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build

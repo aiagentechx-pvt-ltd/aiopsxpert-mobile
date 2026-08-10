@@ -23,7 +23,7 @@ export const MMS_APP_ID: string = process.env.REACT_APP_MMS_APP_ID ?? 'ad91a15c-
  * value does not need to be cryptographically valid locally.
  *
  * To use a proper signed token locally:
- *   1. cd <repo-root>
+ *   1. cd <AIOpsXpert backend repo root>
  *   2. node -e "const {generateDemoToken}=require('./libs/auth/src/demo-token'); console.log(generateDemoToken())"
  *   3. Set DEV_AUTH_TOKEN in your shell or a .env.local (not committed).
  *

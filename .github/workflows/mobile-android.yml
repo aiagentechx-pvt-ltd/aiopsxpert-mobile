@@ -1,0 +1,71 @@
+# =============================================================================
+# AIOpsXpert Mobile — Android CI
+#
+# Build-check + artifact for the bare React Native app in this repository.
+# Lints, then builds a release APK and uploads it as a downloadable artifact.
+#
+# NOTE: release is currently DEBUG-SIGNED (android/app/build.gradle defines only
+# a `debug` signingConfig and `release` reuses it). The APK is installable for
+# testing but is NOT Play-Store-uploadable until a real upload keystore is added
+# (as secrets, e.g. MOBILE_UPLOAD_KEYSTORE_BASE64) and wired into build.gradle.
+#
+# google-services.json is committed under android/app, so the Firebase Gradle
+# plugin has its config in CI — no secret needed for the build to succeed.
+# =============================================================================
+name: Mobile Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build Android release APK
+        working-directory: android
+        run: |
+          # gradlew is committed without the executable bit (authored on Windows).
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiopsxpert-mobile-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
