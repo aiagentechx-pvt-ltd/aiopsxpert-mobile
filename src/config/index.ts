@@ -3,17 +3,31 @@
  *
  * API_BASE_URL — MMS backend API.
  * IAM_BASE_URL — IAM authentication service.
- * In dev: point to local servers. In prod: override via CI/CD or secrets provider.
+ * MMS_APP_ID   — IAM application id the app logs in to (tokens are issued for it).
+ *
+ * Dev builds (__DEV__) talk to local servers; release builds talk to production.
+ * Release values are compile-time constants on purpose: this bare React Native
+ * app has no bundler step that injects `process.env.*`, so reading env vars
+ * here shipped release builds with empty URLs. These are public endpoints and a
+ * public client id — no secrets belong in this file.
  */
-export const API_BASE_URL: string = __DEV__
-  ? 'http://192.168.1.5:3333'
-  : (process.env.REACT_APP_API_URL ?? '');
+const PRODUCTION = {
+  apiBaseUrl: 'https://api.aiopsxpert.com',
+  iamBaseUrl: 'https://auth.aiagentechx.com',
+} as const;
 
-export const IAM_BASE_URL: string = __DEV__
-  ? 'http://192.168.1.5:8001'
-  : (process.env.REACT_APP_IAM_URL ?? '');
+const DEVELOPMENT = {
+  apiBaseUrl: 'http://192.168.1.5:3333',
+  iamBaseUrl: 'http://192.168.1.5:8001',
+} as const;
 
-export const MMS_APP_ID: string = process.env.REACT_APP_MMS_APP_ID ?? 'ad91a15c-8f68-4ad0-a7bc-cee1c24fdb50';
+const ENDPOINTS = __DEV__ ? DEVELOPMENT : PRODUCTION;
+
+export const API_BASE_URL: string = ENDPOINTS.apiBaseUrl;
+
+export const IAM_BASE_URL: string = ENDPOINTS.iamBaseUrl;
+
+export const MMS_APP_ID = 'ad91a15c-8f68-4ad0-a7bc-cee1c24fdb50';
 
 /**
  * DEV_MOCK_AUTH — only active in development builds (__DEV__ === true).
