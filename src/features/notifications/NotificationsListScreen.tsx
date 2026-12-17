@@ -1,13 +1,63 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { InAppNotification, NotificationClient } from '../../api/notification-client';
+import { targetTabForNotification } from './notification-target';
 
+/**
+ * Notification centre: the signed-in user's unread in-app notifications from
+ * the MMS API. Reloads whenever the tab gains focus and on pull-to-refresh.
+ * Tapping one marks it read (it leaves the unread list) and opens its tab when
+ * the user has access to it.
+ */
 export const NotificationsListScreen = ({ navigation }: any) => {
-  const [notifications] = useState<any[]>([
-    { id: '1', title: 'Task Assigned', body: 'New breakdown at Conveyor 4', type: 'task', entityId: 'WO-1234', timestamp: new Date().toISOString() },
-    { id: '2', title: 'Parts Available', body: 'Your part indent PI-789 is ready', type: 'parts', entityId: 'PI-789', timestamp: new Date().toISOString() },
-    { id: '3', title: 'Calibration Overdue', body: 'Pressure Gauge PG-001 needs calibration', type: 'calibration', entityId: 'PG-001', timestamp: new Date().toISOString() },
-  ]);
-  
+  const [notifications, setNotifications] = useState<InAppNotification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setError(null);
+      setNotifications(await NotificationClient.listUnread());
+    } catch {
+      setError('Could not load notifications. Pull down to try again.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    load();
+  };
+
+  const onOpen = async (item: InAppNotification) => {
+    try {
+      await NotificationClient.markRead(item.id);
+      setNotifications((current) => current.filter((n) => n.id !== item.id));
+    } catch {
+      setError('Could not mark the notification as read.');
+    }
+    const tabs: string[] = navigation.getState?.()?.routeNames ?? [];
+    const target = targetTabForNotification(item.type, tabs);
+    if (target) {navigation.navigate(target);}
+  };
+
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color="#6366f1" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -15,23 +65,25 @@ export const NotificationsListScreen = ({ navigation }: any) => {
         <Text style={styles.title}>Notification Center</Text>
       </View>
 
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
       <FlatList
         data={notifications}
         keyExtractor={(item) => item.id}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.card} onPress={() => {
-            if (item.type === 'task') {navigation.navigate('Tasks');}
-            if (item.type === 'calibration') {navigation.navigate('CalibrationTasks');}
-          }}>
+          <TouchableOpacity style={styles.card} onPress={() => onOpen(item)}>
             <View style={styles.typeBadge}>
-              <Text style={styles.typeText}>{item.type.toUpperCase()}</Text>
+              <Text style={styles.typeText}>{item.type.replace(/_/g, ' ').toUpperCase()}</Text>
             </View>
             <Text style={styles.cardTitle}>{item.title}</Text>
             <Text style={styles.cardBody}>{item.body}</Text>
-            <Text style={styles.timestamp}>{new Date(item.timestamp).toLocaleTimeString()}</Text>
+            {item.sentAt ? (
+              <Text style={styles.timestamp}>{new Date(item.sentAt).toLocaleString()}</Text>
+            ) : null}
           </TouchableOpacity>
         )}
-        ListEmptyComponent={<Text style={styles.empty}>No new notifications</Text>}
+        ListEmptyComponent={error ? null : <Text style={styles.empty}>No new notifications</Text>}
       />
     </View>
   );
@@ -39,8 +91,10 @@ export const NotificationsListScreen = ({ navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f172a', padding: 20 },
+  center: { justifyContent: 'center', alignItems: 'center' },
   header: { marginBottom: 25, marginTop: 40 },
   title: { fontSize: 28, fontWeight: 'bold', color: '#fff' },
+  error: { color: '#f87171', marginBottom: 12 },
   card: { backgroundColor: '#1e293b', borderRadius: 16, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: '#334155' },
   typeBadge: { backgroundColor: '#6366f120', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, marginBottom: 8 },
   typeText: { color: '#6366f1', fontSize: 10, fontWeight: 'bold' },

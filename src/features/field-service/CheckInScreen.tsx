@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
-import { GpsService, GpsCoordinates } from '../../services/gps-service';
+import { GpsService, GpsCoordinates, GpsError } from '../../services/gps-service';
 import { getAuthContext } from '../../api/auth-context';
 
 export default function CheckInScreen({ route, navigation }: any) {
@@ -19,7 +19,10 @@ export default function CheckInScreen({ route, navigation }: any) {
       const loc = await GpsService.getCurrentLocation();
       setLocation(loc);
     } catch (error) {
-      Alert.alert('Location Error', 'Unable to fetch your location. Please ensure GPS is enabled.');
+      Alert.alert(
+        'Location Error',
+        error instanceof GpsError ? error.message : 'Unable to fetch your location. Please ensure GPS is enabled.',
+      );
     } finally {
       setLoading(false);
     }

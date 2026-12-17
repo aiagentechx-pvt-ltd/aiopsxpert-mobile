@@ -164,7 +164,11 @@ export const TaskExecutionScreen = ({ route, navigation }: any) => {
       setCheckedIn(true);
       Alert.alert('✅ Check-in Successful', 'Your location has been verified. You can now start work.');
     } catch (e) {
-      Alert.alert('Error', 'Failed to perform site check-in');
+      const { GpsError } = await import('../../services/gps-service');
+      Alert.alert(
+        e instanceof GpsError ? 'Location Error' : 'Error',
+        e instanceof GpsError ? e.message : 'Failed to perform site check-in',
+      );
     } finally {
       setCheckingIn(false);
     }
