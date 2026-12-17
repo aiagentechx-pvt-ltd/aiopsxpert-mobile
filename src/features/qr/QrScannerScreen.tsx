@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity, Alert, Modal, ScrollView } from 'react-native';
 import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
-import { AssetClient } from '../../api/work-order';
+import { AssetClient, TaskClient } from '../../api/work-order';
+import { AssignedTaskLike, findOpenTasksForAsset } from './open-task-for-asset';
 // Workaround for v5 removing useCodeScanner
 const useCodeScanner = (config: any) => config;
 import { getAuthContext } from '../../api/auth-context';
@@ -11,7 +12,50 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
   const device = useCameraDevice('back');
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [asset, setAsset] = useState<any | null>(null);
+  const [taskChoices, setTaskChoices] = useState<AssignedTaskLike[]>([]);
   const AnyCamera = Camera as any;
+
+  // Closes the action sheet and resumes scanning.
+  const resetScan = () => {
+    setAsset(null);
+    setTaskChoices([]);
+    setLoading(false);
+    setScanned(false);
+  };
+
+  const openTask = (task: AssignedTaskLike) => {
+    setAsset(null);
+    setTaskChoices([]);
+    navigation.navigate('TaskExecution', { taskId: task.id, task });
+  };
+
+  // "Start Work": continue one of the technician's own open tasks on this asset.
+  const startWork = async () => {
+    if (!asset) {return;}
+    setLoading(true);
+    try {
+      const auth = await getAuthContext();
+      const tasks = auth?.userId ? await TaskClient.getAssignedTasks(auth.userId) : [];
+      const open = findOpenTasksForAsset(tasks as AssignedTaskLike[], asset.id);
+      if (open.length === 0) {
+        Alert.alert('No open task', `You have no open task assigned on ${asset.name}. Ask your planner to assign one.`);
+      } else if (open.length === 1) {
+        openTask(open[0]);
+      } else {
+        setTaskChoices(open);
+      }
+    } catch (e: any) {
+      Alert.alert('Error', e?.message || 'Could not load your tasks.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const goTo = (route: string, params: Record<string, unknown>) => {
+    setAsset(null);
+    navigation.navigate(route, params);
+  };
 
   useEffect(() => {
     if (!hasPermission) {
@@ -28,52 +72,16 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
     setLoading(true);
 
     try {
-      const asset = await AssetClient.getByQr(value);
-      if (!asset) {
+      const found = await AssetClient.getByQr(value);
+      if (!found) {
         Alert.alert('Error', 'Asset not found');
         setScanned(false);
         setLoading(false);
         return;
       }
-      await getAuthContext();
-
-      Alert.alert(
-        'Asset Found',
-        `${asset.name} (${asset.serialNumber})\nWhat would you like to do?`,
-        [
-          { text: 'Cancel', onPress: () => { setScanned(false); setLoading(false); }, style: 'cancel' },
-          {
-            text: 'Report Issue',
-            onPress: () => {
-              setLoading(false);
-              navigation.navigate('RaiseBreakdown', { assetId: asset.id, assetName: asset.name });
-            },
-          },
-          // Executor could go to TaskExecution if an active task exists
-          {
-            text: 'Start Work',
-            onPress: () => {
-              setLoading(false);
-              Alert.alert('Info', 'Executor task execution flow not fully hooked up here yet.');
-              setScanned(false);
-            },
-          },
-          {
-            text: 'Record Calibration',
-            onPress: () => {
-              setLoading(false);
-              navigation.navigate('RecordCalibration', { assetId: asset.id });
-            },
-          },
-          {
-            text: 'View Calibration History',
-            onPress: () => {
-              setLoading(false);
-              navigation.navigate('CalibrationHistory', { assetId: asset.id });
-            },
-          },
-        ]
-      );
+      // Android shows at most three Alert buttons, so the actions live in a sheet.
+      setLoading(false);
+      setAsset(found);
     } catch (e: any) {
       Alert.alert('Scan Error', e.message || 'Failed to fetch asset');
       setScanned(false);
@@ -117,6 +125,49 @@ export function QrScannerScreen({ navigation }: { navigation: any }) {
           <Text style={styles.loadingText}>Fetching Asset Info...</Text>
         </View>
       )}
+
+      <Modal visible={asset !== null} transparent animationType="slide" onRequestClose={resetScan}>
+        <View style={styles.sheetBackdrop}>
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>{asset?.name}</Text>
+            {asset?.serialNumber ? <Text style={styles.sheetSubtitle}>{asset.serialNumber}</Text> : null}
+
+            {taskChoices.length > 0 ? (
+              <ScrollView style={styles.choiceList}>
+                <Text style={styles.sheetSubtitle}>Choose the task to work on:</Text>
+                {taskChoices.map((task) => (
+                  <TouchableOpacity key={task.id} style={styles.sheetAction} onPress={() => openTask(task)}>
+                    <Text style={styles.sheetActionText}>{String(task.name ?? task.id)}</Text>
+                    {task.workOrderTitle ? <Text style={styles.sheetActionHint}>{String(task.workOrderTitle)}</Text> : null}
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            ) : (
+              <>
+                <TouchableOpacity style={styles.sheetAction} onPress={startWork}>
+                  <Text style={styles.sheetActionText}>Start Work</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.sheetAction}
+                  onPress={() => goTo('RaiseBreakdown', { assetId: asset.id, assetName: asset.name })}
+                >
+                  <Text style={styles.sheetActionText}>Report Issue</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.sheetAction} onPress={() => goTo('RecordCalibration', { assetId: asset.id })}>
+                  <Text style={styles.sheetActionText}>Record Calibration</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.sheetAction} onPress={() => goTo('CalibrationHistory', { assetId: asset.id })}>
+                  <Text style={styles.sheetActionText}>View Calibration History</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            <TouchableOpacity style={styles.sheetCancel} onPress={resetScan}>
+              <Text style={styles.sheetCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
@@ -178,5 +229,57 @@ const styles = StyleSheet.create({
     color: 'white',
     marginTop: 10,
     fontSize: 16,
+  },
+  sheetBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
+  sheet: {
+    backgroundColor: '#1e293b',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    paddingBottom: 32,
+  },
+  sheetTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  sheetSubtitle: {
+    color: '#94a3b8',
+    fontSize: 14,
+    marginTop: 4,
+    marginBottom: 12,
+  },
+  choiceList: {
+    maxHeight: 320,
+  },
+  sheetAction: {
+    backgroundColor: '#0f172a',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 10,
+  },
+  sheetActionText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  sheetActionHint: {
+    color: '#94a3b8',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  sheetCancel: {
+    padding: 16,
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  sheetCancelText: {
+    color: '#f87171',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

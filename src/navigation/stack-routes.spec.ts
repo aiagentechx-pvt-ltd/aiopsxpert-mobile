@@ -26,7 +26,8 @@ const SRC = join(__dirname, '..');
 const APP = join(SRC, '..', 'App.tsx');
 
 const navigateTargets = [...sourceFiles(SRC), APP].flatMap((file) =>
-  [...readFileSync(file, 'utf8').matchAll(/navigation\.navigate\(\s*'([A-Za-z]+)'/g)].map((m) => ({
+  // navigation.navigate('X', ...) and local helpers such as goTo('X', ...).
+  [...readFileSync(file, 'utf8').matchAll(/(?:navigation\.navigate|\bgoTo)\(\s*'([A-Za-z]+)'/g)].map((m) => ({
     file: file.replace(SRC, 'src'),
     route: m[1],
   })),
