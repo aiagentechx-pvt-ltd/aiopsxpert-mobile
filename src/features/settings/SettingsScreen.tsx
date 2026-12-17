@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { getPendingEvents, saveQueue } from '../../offline/event-store/offline-store';
 import { syncPendingEvents } from '../../offline/sync-engine/sync-engine';
+import { useNavigation } from '@react-navigation/native';
 
 export const SettingsScreen = () => {
+  const navigation = useNavigation<any>();
   const [pendingCount, setPendingCount] = useState(0);
   const [failedCount, setFailedCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -57,8 +59,6 @@ export const SettingsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Offline Sync</Text>
-
       <View style={styles.statsCard}>
         <View style={styles.statRow}>
           <Text style={styles.statLabel}>Pending Events:</Text>
@@ -87,6 +87,10 @@ export const SettingsScreen = () => {
           <Text style={styles.clearButtonText}>Clear Failed Events</Text>
         </TouchableOpacity>
       )}
+
+      <TouchableOpacity style={styles.conflictsButton} onPress={() => navigation.navigate('ConflictResolution')}>
+        <Text style={styles.conflictsButtonText}>Resolve Sync Conflicts</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -96,12 +100,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: '#f3f4f6',
-  },
-  header: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    color: '#1f2937',
   },
   statsCard: {
     backgroundColor: '#fff',
@@ -152,6 +150,19 @@ const styles = StyleSheet.create({
   },
   clearButtonText: {
     color: '#ef4444',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  conflictsButton: {
+    marginTop: 12,
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2563eb',
+  },
+  conflictsButtonText: {
+    color: '#2563eb',
     fontSize: 16,
     fontWeight: 'bold',
   },

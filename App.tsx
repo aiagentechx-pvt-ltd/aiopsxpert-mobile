@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { SafeAreaView, StatusBar, StyleSheet, View, Alert, DeviceEventEmitter } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { StackRegistry } from './src/navigation/StackRegistry';
+import { NATIVE_HEADER_TITLES, StackRouteName, TABS_ROUTE } from './src/navigation/stack-routes';
 import { API_BASE_URL } from './src/config';
 import messaging from '@react-native-firebase/messaging';
 import { LoginScreen } from './src/features/auth/LoginScreen';
@@ -14,6 +17,8 @@ import { WorkOrderListScreen } from './src/features/work-order/WorkOrderListScre
 import { ProfileScreen } from './src/features/profile/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
+// Root stack: the bottom tabs, plus detail screens pushed above them.
+const Stack = createNativeStackNavigator();
 
 // Map common menu paths to Lucide icons
 const iconMap: Record<string, any> = {
@@ -74,6 +79,48 @@ function buildPermittedScreens(menus: any[] = []): Array<{ name: string; compone
   // Deduplicate by path
   const unique = screens.filter((s, idx, arr) => arr.findIndex(item => item.path === s.path) === idx);
   return unique;
+}
+
+type PermittedScreen = { name: string; component: any; path: string };
+
+// The tabs live inside the root stack. They are a stable component that reads
+// the user's permitted screens from context, so App re-renders never remount
+// the tab bar (and reset the open tab).
+const PermittedScreensContext = React.createContext<PermittedScreen[]>([]);
+
+function MainTabs() {
+  const permittedScreens = React.useContext(PermittedScreensContext);
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ color, size }) => {
+          if (route.name === 'Profile') {return <User color={color} size={size} />;}
+          const screenMeta = permittedScreens.find(s => s.name === route.name);
+          const IconComponent = screenMeta ? getIconForPath(screenMeta.path) : LayoutDashboard;
+          return <IconComponent color={color} size={size} />;
+        },
+        tabBarActiveTintColor: '#6366f1',
+        tabBarInactiveTintColor: '#94a3b8',
+        tabBarStyle: styles.tabBar,
+        headerShown: false,
+      })}
+    >
+      {permittedScreens.length > 0 ? (
+        permittedScreens.map(screen => (
+          <Tab.Screen
+            key={screen.path}
+            name={screen.name}
+            component={screen.component}
+          />
+        ))
+      ) : (
+        // Fallback if no permissions are configured yet or parsing failed
+        <Tab.Screen name="Dashboard" component={WorkOrderListScreen} />
+      )}
+      {/* Always show Profile Tab */}
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
 }
 
 export default function App() {
@@ -181,37 +228,30 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
       <View style={styles.content}>
+        <PermittedScreensContext.Provider value={permittedScreens}>
         <NavigationContainer>
-          <Tab.Navigator
-            screenOptions={({ route }) => ({
-              tabBarIcon: ({ color, size }) => {
-                if (route.name === 'Profile') {return <User color={color} size={size} />;}
-                const screenMeta = permittedScreens.find(s => s.name === route.name);
-                const IconComponent = screenMeta ? getIconForPath(screenMeta.path) : LayoutDashboard;
-                return <IconComponent color={color} size={size} />;
-              },
-              tabBarActiveTintColor: '#6366f1',
-              tabBarInactiveTintColor: '#94a3b8',
-              tabBarStyle: styles.tabBar,
-              headerShown: false,
-            })}
-          >
-            {permittedScreens.length > 0 ? (
-              permittedScreens.map(screen => (
-                <Tab.Screen
-                  key={screen.path}
-                  name={screen.name}
-                  component={screen.component}
-                />
-              ))
-            ) : (
-              // Fallback if no permissions are configured yet or parsing failed
-              <Tab.Screen name="Dashboard" component={WorkOrderListScreen} />
-            )}
-            {/* Always show Profile Tab */}
-            <Tab.Screen name="Profile" component={ProfileScreen} />
-          </Tab.Navigator>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name={TABS_ROUTE} component={MainTabs} />
+            {(Object.keys(StackRegistry) as StackRouteName[]).map(name => (
+              <Stack.Screen
+                key={name}
+                name={name}
+                component={StackRegistry[name]}
+                options={
+                  NATIVE_HEADER_TITLES[name]
+                    ? {
+                        headerShown: true,
+                        title: NATIVE_HEADER_TITLES[name],
+                        headerStyle: styles.stackHeader,
+                        headerTintColor: '#fff',
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          </Stack.Navigator>
         </NavigationContainer>
+        </PermittedScreensContext.Provider>
       </View>
     </SafeAreaView>
   );
@@ -231,5 +271,8 @@ const styles = StyleSheet.create({
     borderTopColor: '#334155',
     paddingBottom: 5,
     height: 60,
+  },
+  stackHeader: {
+    backgroundColor: '#1e293b',
   },
 });

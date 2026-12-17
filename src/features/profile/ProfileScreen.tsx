@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, DeviceEventEmitter } from 'react-native';
 import { getAuthContext, clearAuthContext, AuthContext as IAuthContext } from '../../api/auth-context';
-import { User, LogOut } from 'lucide-react-native';
+import { User, LogOut, RefreshCw } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
 
 export function ProfileScreen() {
+  const navigation = useNavigation<any>();
   const [auth, setAuth] = useState<IAuthContext | null>(null);
 
   useEffect(() => {
@@ -35,6 +37,11 @@ export function ProfileScreen() {
           <Text style={styles.value}>{auth?.role || 'N/A'}</Text>
         </View>
       </View>
+
+      <TouchableOpacity style={styles.syncBtn} onPress={() => navigation.navigate('Settings')}>
+        <RefreshCw color="#f8fafc" size={20} />
+        <Text style={styles.logoutText}>Offline Sync</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <LogOut color="#fff" size={20} />
@@ -96,6 +103,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#f8fafc',
     fontWeight: '600',
+  },
+  syncBtn: {
+    backgroundColor: '#1e293b',
+    flexDirection: 'row',
+    height: 56,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
   },
   logoutBtn: {
     backgroundColor: '#ef4444',

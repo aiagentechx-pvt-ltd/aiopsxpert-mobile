@@ -32,6 +32,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>AIOpsXpert uses the camera to scan asset QR codes and to photograph work as evidence.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>AIOpsXpert lets you attach photos from your library as evidence on work orders and breakdown reports.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>AIOpsXpert uses your location to verify that you have arrived on site when you check in to a work order.</string>
 	<key>UILaunchStoryboardName</key>
