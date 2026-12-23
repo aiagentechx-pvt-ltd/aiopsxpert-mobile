@@ -78,8 +78,11 @@ Tests run in two lanes because they need different environments:
 |---|---|
 | [Mobile Android CI](.github/workflows/mobile-android.yml) | Lint + `assembleRelease`, uploads the APK as an artifact |
 | [Mobile iOS CI](.github/workflows/mobile-ios.yml) | Unsigned iOS simulator build-check (pods resolve, native code compiles) |
+| [Secret scan](.github/workflows/secret-scan.yml) | Scans the commits a pull request adds for keys, tokens and passwords |
 
-Both run on pushes to `main`, on pull requests, and on manual dispatch.
+The two build workflows run on pushes to `main`, on pull requests, and on manual dispatch. The
+secret scan runs on pull requests; a manual run scans the whole history. A pull request merges
+only when every check has passed.
 
 **The Android release APK is debug-signed.** `android/app/build.gradle` defines only a `debug`
 signing config and `release` reuses it, so the artifact is installable for testing but is not
