@@ -72,6 +72,17 @@ Tests run in two lanes because they need different environments:
 > so the backlog is visible, but it is deliberately **not** a CI gate until the
 > errors are cleared.
 
+## Shared session settings
+
+[.claude/settings.json](.claude/settings.json) applies to every Claude Code session that opens this
+repository, on a developer's machine or in the cloud. It switches on two plugins: superpowers (plan,
+test first, verify before claiming done) and andrej-karpathy-skills (its karpathy-guidelines skill:
+small, surgical changes), which comes from the marketplace declared in the same file. It sets high
+effort, and opus as the advisor model, so a session can have its plan checked before it writes code.
+It also turns off the commit trailer, the pull request footer and the session link, because commits
+and pull requests here carry no attribution lines. Keep it the same as the file in the backend
+repository.
+
 ## CI
 
 | Workflow | Runs |
