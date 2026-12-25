@@ -72,6 +72,34 @@ Tests run in two lanes because they need different environments:
 > so the backlog is visible, but it is deliberately **not** a CI gate until the
 > errors are cleared.
 
+## Shared session settings
+
+[.claude/settings.json](.claude/settings.json) applies to every Claude Code session that opens this
+repository on a developer's machine. It switches on two plugins: superpowers (plan, test first,
+verify before claiming done) and andrej-karpathy-skills (its karpathy-guidelines skill: small,
+surgical changes), which comes from the marketplace declared in the same file. It sets high effort,
+and opus as the advisor model, so a session can have its plan checked before it writes code. It also
+turns off the commit trailer, the pull request footer and the session link, because commits and pull
+requests here carry no attribution lines.
+
+Cloud sessions (sessions in an Anthropic-hosted environment) read less of it. A cloud session does
+not add the declared marketplace, so each person who runs cloud sessions adds the
+andrej-karpathy-skills plugin to their own claude.ai account under Customize → Plugins. A cloud
+session opened on several repositories reads only `enabledPlugins` and `extraKnownMarketplaces`, so
+the effort, advisor and attribution settings do not apply there; the Claude Code docs do not say
+whether a cloud session opened on this repository alone applies them. So in every cloud session,
+read back each commit message, pull request and comment, and remove any attribution trailer or
+footer before you push or post.
+
+On a developer's machine, the marketplace is pinned with `ref` to a commit that was reviewed, so a
+change upstream reaches no local session until someone reviews it. The pin does not reach a plugin
+installed on a claude.ai account, and the superpowers plugin comes unpinned from the official
+marketplace. To move to a newer version, review its commits and set `ref` to the new full commit
+SHA. A SHA in `ref` needs Claude Code 2.1.324 or later (check with `claude --version`).
+
+The backend repository, `AIOpsXpert`, has the same `.claude/settings.json`: keep the two the same,
+and change both together.
+
 ## CI
 
 | Workflow | Runs |
