@@ -75,13 +75,23 @@ Tests run in two lanes because they need different environments:
 ## Shared session settings
 
 [.claude/settings.json](.claude/settings.json) applies to every Claude Code session that opens this
-repository, on a developer's machine or in the cloud. It switches on two plugins: superpowers (plan,
-test first, verify before claiming done) and andrej-karpathy-skills (its karpathy-guidelines skill:
-small, surgical changes), which comes from the marketplace declared in the same file. It sets high
-effort, and opus as the advisor model, so a session can have its plan checked before it writes code.
-It also turns off the commit trailer, the pull request footer and the session link, because commits
-and pull requests here carry no attribution lines. Keep it the same as the file in the backend
-repository.
+repository on a developer's machine. It switches on two plugins: superpowers (plan, test first,
+verify before claiming done) and andrej-karpathy-skills (its karpathy-guidelines skill: small,
+surgical changes), which comes from the marketplace declared in the same file. It sets high effort,
+and opus as the advisor model, so a session can have its plan checked before it writes code. It also
+turns off the commit trailer, the pull request footer and the session link, because commits and pull
+requests here carry no attribution lines.
+
+Cloud sessions read less of it. A session in an Anthropic-hosted environment does not add the
+declared marketplace, so add andrej-karpathy-skills to the claude.ai account under Customize →
+Plugins. A cloud session opened on several repositories reads only `enabledPlugins` and
+`extraKnownMarketplaces`, so the effort, advisor and attribution settings do not apply there.
+
+The marketplace is pinned with `ref` to a commit that was reviewed, so a change upstream reaches no
+session until someone reviews it. To move to a newer version, review its commits and set `ref` to
+the new full commit SHA. A SHA in `ref` needs Claude Code 2.1.324 or later.
+
+Keep the file the same as the one in the backend repository, and change both together.
 
 ## CI
 
