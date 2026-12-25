@@ -82,7 +82,8 @@ Tests run in two lanes because they need different environments:
 
 The two build workflows run on pushes to `main`, on pull requests, and on manual dispatch. The
 secret scan runs on pull requests; a manual run scans the whole history. A pull request merges
-only when every check has passed.
+only when every check has passed, except Mobile iOS CI, which fails on every run until
+[#6](https://github.com/aiagentechx-pvt-ltd/aiopsxpert-mobile/issues/6) is fixed.
 
 **The Android release APK is debug-signed.** `android/app/build.gradle` defines only a `debug`
 signing config and `release` reuses it, so the artifact is installable for testing but is not
